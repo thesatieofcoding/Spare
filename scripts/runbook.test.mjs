@@ -20,7 +20,7 @@ describe("docs/ops/d2-runbook.md", () => {
   });
 
   test("gate links the review issue and the unreviewed fallback", () => {
-    assert.ok(doc.includes("https://github.com/thesatieofcoding/Spare/issues/15"));
+    assert.ok(doc.includes("https://github.com/thesatieofcoding/Spare/issues/16"));
     assert.match(doc, /unreviewed/i);
     assert.match(doc, /day 20/i);
   });

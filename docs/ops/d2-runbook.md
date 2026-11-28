@@ -10,9 +10,9 @@ Repository: `thesatieofcoding/Spare`. Placeholders: `<CONTRACT_ID>`, `<FOUNDATIO
 
 Do not deploy the registry to mainnet before this gate is resolved.
 
-- Review request: https://github.com/thesatieofcoding/Spare/issues/15 (human review of the registry contract). Check it first; the issue must be open with the contract source linked.
+- Review request: https://github.com/thesatieofcoding/Spare/issues/16 (human review of the registry contract). Check it first; the issue must be open with the contract source linked.
 - If the review is done and its findings are fixed or accepted in writing on the issue: continue with step 1.
-- If there is no review by **day 20** of the sprint (SOW rule): deploy anyway, label the contract **unreviewed** in `README.md` (next to the registry contract id in the Deliverable 2 evidence table and in `contracts/registry/README.md`), and publish the review as a follow-up when it arrives. Record the decision as a comment on issue #15 before step 1.
+- If there is no review by **day 20** of the sprint (SOW rule): deploy anyway, label the contract **unreviewed** in `README.md` (next to the registry contract id in the Deliverable 2 evidence table and in `contracts/registry/README.md`), and publish the review as a follow-up when it arrives. Record the decision as a comment on issue #16 before step 1.
 
 Who: **Maintainer**.
 
@@ -159,7 +159,7 @@ If the build fails on a GitHub rate limit, set `GITHUB_TOKEN` (read-only) in the
 
 ## 11. Update the evidence map (Maintainer, PR to main)
 
-Fill the TODO rows of "Deliverable 2 evidence" in `README.md`: mainnet registry contract id (link to stellar.expert contract page), the verified build link, review issue #15 (and the "unreviewed" label if the fallback applied), dashboard URL, demo subdomain, first indexer run and the registration transaction.
+Fill the TODO rows of "Deliverable 2 evidence" in `README.md`: mainnet registry contract id (link to stellar.expert contract page), the verified build link, review issue #16 (and the "unreviewed" label if the fallback applied), dashboard URL, demo subdomain, first indexer run and the registration transaction.
 
 ## Failure and rollback notes
 

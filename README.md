@@ -129,7 +129,7 @@ Skeleton: every row is TODO until the maintainer completes the steps in [`docs/o
 | SOW evidence | Link |
 | --- | --- |
 | Registry contract on mainnet, verified build | TODO: mainnet contract id, deploy ledger, release `registry-v0.1.1` |
-| Human review of the registry contract | TODO: [review request, issue #15](https://github.com/thesatieofcoding/Spare/issues/15) (open). If there is no review by day 20, the contract is deployed labelled **unreviewed** and the review is published as a follow-up |
+| Human review of the registry contract | TODO: [review request, issue #16](https://github.com/thesatieofcoding/Spare/issues/16) (open). If there is no review by day 20, the contract is deployed labelled **unreviewed** and the review is published as a follow-up |
 | Demo foundation registered on mainnet | TODO: registration transaction |
 | Indexer running on a schedule | TODO: first green `indexer` workflow run, `data` branch snapshot |
 | Public dashboard | TODO: dashboard URL with the registered foundation |

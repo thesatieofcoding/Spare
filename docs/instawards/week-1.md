@@ -19,7 +19,7 @@ This week we built the core: the `spare-sdk` that adds a tagged donation to a cl
 
 - Goal: SDK appends a tagged donation to a classic testnet payment, tests green in CI → **done**.
 - Goal: registry contract written with tests → **done** (auth and duplicate registration covered).
-- Goal: request the human review of the contract → **moved to week 2** (filed as [issue #15](https://github.com/thesatieofcoding/Spare/issues/15)).
+- Goal: request the human review of the contract → **moved to week 2** (filed as [issue #16](https://github.com/thesatieofcoding/Spare/issues/16)).
 
 ## Blockers and lessons
 

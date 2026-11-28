@@ -18,7 +18,7 @@ Deliverable 1 is done and running on mainnet: a classic payment with the donatio
 - **Indexer** (`packages/spare-indexer`): reads registry events and USDC payments, counts only Circle USDC to domain-verified foundations, attributes donations only from the `spare:<appId>` memo, keeps untagged payments apart as "unattributed", and never stores donor addresses. Rebuilds from Horizon, so the ~7-day RPC retention loses nothing. Runs every 3 hours from GitHub Actions and writes to the `data` branch.
 - **Foundations and Dashboard pages** in English and Spanish, built from the indexer snapshot.
 - **Registry release `registry-v0.1.1`**: verified build (SEP-55) with build attestation, ready to deploy.
-- **Human review request** for the registry: [issue #15](https://github.com/thesatieofcoding/Spare/issues/15).
+- **Human review request** for the registry: [issue #16](https://github.com/thesatieofcoding/Spare/issues/16).
 
 ## Changed
 
