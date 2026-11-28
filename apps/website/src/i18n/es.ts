@@ -124,6 +124,10 @@ export const es: Messages = {
     label: "Dominio verificado",
     explainer: "La cuenta figura en ACCOUNTS del stellar.toml de la fundación. Eso es todo lo que significa esta insignia.",
   },
+  demoFoundation: {
+    label: "Demo",
+    note: "Fundación de demostración del equipo de Spare: las donaciones de prueba vuelven al builder.",
+  },
   dashboard: {
     title: "Tablero",
     lead: "Lo que recibió cada fundación a través de Spare. Los totales solo cuentan donaciones etiquetadas; nunca se muestran direcciones de donantes.",

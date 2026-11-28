@@ -134,6 +134,8 @@ export interface Messages {
   foundations: { title: string; lead: string; empty: string; website: string; viewDashboard: string };
   /** "Domain verified" means exactly: the account is listed in ACCOUNTS of the website's stellar.toml. */
   verifiedBadge: { label: string; explainer: string };
+  /** Labels accounts whose donations return to the Spare builder. */
+  demoFoundation: { label: string; note: string };
   dashboard: {
     title: string;
     lead: string;

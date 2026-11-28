@@ -7,6 +7,7 @@ import TransactionRow from "./TransactionRow.astro";
 import VerifiedBadge from "./VerifiedBadge.astro";
 import { explorerTxUrl } from "../demo/view";
 import { getMessages, localizePath, type Lang } from "../i18n/utils";
+import { isDemoFoundation } from "../lib/demo-foundation";
 import { formatUsdc } from "../lib/format-usdc";
 import { formatUtc } from "../lib/dashboard-model";
 import type { PublicFoundation } from "spare-indexer/public";
@@ -21,6 +22,7 @@ interface Props {
 const { lang, foundation: f, network, generatedAt, sample } = Astro.props;
 const m = getMessages(lang);
 const t = m.dashboard;
+const isDemo = isDemoFoundation(f.account);
 ---
 
 <section class="page container">
@@ -28,6 +30,8 @@ const t = m.dashboard;
     <p class="eyebrow">{t.title}</p>
     <h1 class="h2">{f.name}</h1>
     <p class="site">{f.website}</p>
+    {isDemo && <Chip>{m.demoFoundation.label}</Chip>}
+    {isDemo && <p class="site">{m.demoFoundation.note}</p>}
     <VerifiedBadge label={m.verifiedBadge.label} />
     <DashboardMeta lang={lang} generatedAt={generatedAt} sample={sample} />
   </header>

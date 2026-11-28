@@ -124,6 +124,10 @@ export const en: Messages = {
     label: "Domain verified",
     explainer: "The account is listed in ACCOUNTS of the foundation's stellar.toml. That is all this badge means.",
   },
+  demoFoundation: {
+    label: "Demo",
+    note: "Demo foundation run by the Spare builder: demo donations return to the builder.",
+  },
   dashboard: {
     title: "Dashboard",
     lead: "What each foundation received through Spare. Totals only count tagged donations; donor addresses are never shown.",

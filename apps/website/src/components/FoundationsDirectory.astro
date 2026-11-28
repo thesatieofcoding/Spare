@@ -1,5 +1,6 @@
 ---
 import FoundationCard from "./FoundationCard.astro";
+import { isDemoFoundation } from "../lib/demo-foundation";
 import { getMessages, localizePath, type Lang } from "../i18n/utils";
 import type { PublicFoundation } from "spare-indexer/public";
 
@@ -32,6 +33,7 @@ const t = getMessages(lang);
               href={localizePath(lang, `dashboard/${f.account}`)}
               badgeLabel={t.verifiedBadge.label}
               viewLabel={t.foundations.viewDashboard}
+              demoLabel={isDemoFoundation(f.account) ? t.demoFoundation.label : undefined}
             />
           </li>
         ))}

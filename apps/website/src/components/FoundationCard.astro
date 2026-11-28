@@ -1,4 +1,5 @@
 ---
+import Chip from "./Chip.astro";
 import VerifiedBadge from "./VerifiedBadge.astro";
 
 interface Props {
@@ -7,12 +8,15 @@ interface Props {
   href: string;
   badgeLabel: string;
   viewLabel: string;
+  /** Set only for demo foundations. */
+  demoLabel?: string | undefined;
 }
-const { name, website, href, badgeLabel, viewLabel } = Astro.props;
+const { name, website, href, badgeLabel, viewLabel, demoLabel } = Astro.props;
 ---
 
 <article class="card">
   <h3 class="card__name">{name}</h3>
+  {demoLabel && <Chip>{demoLabel}</Chip>}
   <p class="card__site">{website}</p>
   <VerifiedBadge label={badgeLabel} />
   <a class="card__link" href={href}>{viewLabel}</a>

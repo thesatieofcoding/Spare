@@ -2,6 +2,7 @@
 import DashboardMeta from "./DashboardMeta.astro";
 import DashboardStat from "./DashboardStat.astro";
 import FoundationCard from "./FoundationCard.astro";
+import { isDemoFoundation } from "../lib/demo-foundation";
 import { getMessages, localizePath, type Lang } from "../i18n/utils";
 import { sumUsdc } from "../lib/dashboard-model";
 import { formatUsdc } from "../lib/format-usdc";
@@ -45,6 +46,7 @@ const count = foundations.reduce((n, f) => n + f.count, 0);
                 href={localizePath(lang, `dashboard/${f.account}`)}
                 badgeLabel={m.verifiedBadge.label}
                 viewLabel={m.foundations.viewDashboard}
+                demoLabel={isDemoFoundation(f.account) ? m.demoFoundation.label : undefined}
               />
             </li>
           ))}
