@@ -5,16 +5,72 @@
     "CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4"
   ],
   "data": {
-    "foundations": [],
-    "donations": []
+    "foundations": [
+      {
+        "account": "GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ",
+        "name": "Spare demo foundation",
+        "website": "demo.donatespare.xyz",
+        "active": true,
+        "backfilled": true,
+        "registrations": [
+          {
+            "contractId": "CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4",
+            "intervals": [
+              {
+                "from": 65795504,
+                "to": null
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "donations": [
+      {
+        "id": "d711eeca1649aebdefb3d45a6be33bf11788f82ba75356dd9f8958bd78d4e337:1",
+        "foundation": "GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ",
+        "amount": "0.1000000",
+        "appId": "spare-demo",
+        "ledger": 65477025,
+        "closedAt": "2026-11-14T15:46:07Z",
+        "txHash": "d711eeca1649aebdefb3d45a6be33bf11788f82ba75356dd9f8958bd78d4e337"
+      },
+      {
+        "id": "229f1e849a3d105bf5ddaac2f248c1da88ba95f59f79f7d4659b05d7e75299d8:0",
+        "foundation": "GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ",
+        "amount": "0.1000000",
+        "appId": "spare-demo",
+        "ledger": 65477132,
+        "closedAt": "2026-11-14T15:55:02Z",
+        "txHash": "229f1e849a3d105bf5ddaac2f248c1da88ba95f59f79f7d4659b05d7e75299d8"
+      },
+      {
+        "id": "557f7fd054207f9ab4100a0186685cce7c46e4a7038b073478e528ad7c7296f1:1",
+        "foundation": "GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ",
+        "amount": "0.1000000",
+        "appId": "spare-demo",
+        "ledger": 65477361,
+        "closedAt": "2026-11-14T16:14:07Z",
+        "txHash": "557f7fd054207f9ab4100a0186685cce7c46e4a7038b073478e528ad7c7296f1"
+      }
+    ]
   },
   "observations": {
-    "generatedAt": "2026-12-03T02:25:44.079Z",
+    "generatedAt": "2026-12-03T02:27:21.037Z",
     "cursors": {
-      "rpcLedger": null,
+      "rpcLedger": 65795744,
       "registryCursor": null,
       "paymentsCursor": null
     },
-    "foundations": {}
+    "foundations": {
+      "GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ": {
+        "verified": true,
+        "checkedAt": "2026-12-03T02:27:21.037Z",
+        "ttl": {
+          "liveUntilLedger": 68905903,
+          "nearExpiry": false
+        }
+      }
+    }
   }
 }
