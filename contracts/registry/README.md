@@ -4,6 +4,11 @@ Soroban contract: one registry entry per foundation account. No admin, no upgrad
 
 Built against `soroban-sdk =25.3.0` (newer releases require rustc 1.91).
 
+## Mainnet
+
+- Contract: [`CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4`](https://stellar.expert/explorer/public/contract/CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4), deployed in ledger 65795494 from the verified build of `registry-v0.1.1` (wasm sha256 `643875af9b259c4c8fc83b68b217ec1b289833509c1778c9a42a5ee66095f3a2`).
+- **Unreviewed.** The human review requested in [issue #16](https://github.com/thesatieofcoding/Spare/issues/16) had not arrived by day 20 of the sprint, so the contract was deployed with this label, as the SOW allows. The review will be published in that issue, with every finding marked fixed or accepted.
+
 ## Functions
 
 | Function | Auth | Result |
