@@ -121,10 +121,10 @@ describe("shipped indexer.config.json", () => {
     const r = parseConfig({ network: "testnet", ...raw.testnet });
     expect(r.ok && r.config.registryContracts).toEqual(["CDCYBSVIKFGGFZLU5O37UV33ECRLTEOWLAQ7XKJEGBNGYCM62UN3I2RF"]);
   });
-  it("mainnet is a placeholder that fails with exit 3 until the contract is deployed", () => {
+  it("mainnet lists the deployed registry (registry-v0.1.1) from its deploy ledger", () => {
     const r = parseConfig({ network: "mainnet", ...raw.mainnet });
-    expect(r.ok).toBe(false);
-    expect(!r.ok && r.exitCode).toBe(3);
+    expect(r.ok && r.config.registryContracts).toEqual(["CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4"]);
+    expect(r.ok && r.config.startLedger).toBe(65795494);
   });
 });
 

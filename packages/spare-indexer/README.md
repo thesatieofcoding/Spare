@@ -24,6 +24,6 @@ pnpm -C packages/spare-indexer start rebuild [same flags]
 | 2 | RPC history gap: run `rebuild` |
 | 3 | config or usage error (bad flags, missing config/section, empty `registryContracts`, missing `SPARE_RPC_URL`) |
 
-`indexer.config.json` has one section per network. `mainnet.registryContracts` is intentionally empty: `index`/`rebuild` on mainnet exit 3 until the registry is deployed and its contract id plus `startLedger` are added (runbook step 6, `docs/ops/d2-runbook.md`). The default network is `mainnet`.
+`indexer.config.json` has one section per network. `mainnet.registryContracts` lists the deployed registry `CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4` (registry-v0.1.1) with `startLedger` 65795494, its deploy ledger. An empty list makes `index`/`rebuild` exit 3 (see `docs/ops/d2-runbook.md`). The default network is `mainnet`.
 
 Domain verification fetches each foundation's `stellar.toml` through an undici dispatcher whose DNS lookup rejects loopback, private, link-local (incl. cloud metadata), CGNAT, ULA, unspecified and IPv4-mapped equivalents at connect time.

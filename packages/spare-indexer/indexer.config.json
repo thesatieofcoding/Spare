@@ -5,8 +5,8 @@
     "seedAccounts": []
   },
   "mainnet": {
-    "registryContracts": [],
-    "startLedger": 0,
+    "registryContracts": ["CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4"],
+    "startLedger": 65795494,
     "seedAccounts": []
   }
 }
