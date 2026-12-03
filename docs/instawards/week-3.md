@@ -50,5 +50,5 @@ The foundation registry is live on mainnet with its source verified, the demo fo
 ## Links
 
 - Video: https://github.com/thesatieofcoding/Spare/releases/download/instawards-week-3/instawards-week-3.mp4
-- Post on X: _added when published_
+- Post on X: https://x.com/sparexlm/status/2128331820903141431
 - Commits: https://github.com/thesatieofcoding/Spare/commits/main
