@@ -49,6 +49,6 @@ The foundation registry is live on mainnet with its source verified, the demo fo
 
 ## Links
 
-- Video: _added when published_
+- Video: https://github.com/thesatieofcoding/Spare/releases/download/instawards-week-3/instawards-week-3.mp4
 - Post on X: _added when published_
 - Commits: https://github.com/thesatieofcoding/Spare/commits/main
