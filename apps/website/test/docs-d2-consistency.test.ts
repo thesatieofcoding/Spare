@@ -29,12 +29,16 @@ describe("D2 docs describe the shipped indexer and dashboard", () => {
     });
   }
 
-  it("root README no longer marks indexer/dashboard as pending", () => {
+  it("root README has the completed Deliverable 2 evidence", () => {
     const readme = repo("README.md");
     expect(readme).not.toMatch(/🔜/);
-    expect(readme).toMatch(/## Deliverable 2 evidence/);
-    expect(readme).toMatch(/issues\/15/);
-    expect(readme).toMatch(/TODO/);
+    const d2 = readme.slice(readme.indexOf("## Deliverable 2 evidence"), readme.indexOf("## Development"));
+    expect(d2).toMatch(/CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4/);
+    expect(d2).toMatch(/issues\/16/);
+    expect(d2).toMatch(/unreviewed/i);
+    expect(d2).toMatch(/donatespare\.xyz\/dashboard/);
+    expect(d2).toMatch(/demo\.donatespare\.xyz/);
+    expect(d2).not.toMatch(/TODO/);
   });
 
   it("indexer README and registry README have no stale wording", () => {

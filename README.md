@@ -124,16 +124,17 @@ Accounts: mainnet foundation `GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOK
 
 ## Deliverable 2 evidence
 
-Skeleton: every row is TODO until the maintainer completes the steps in [`docs/ops/d2-runbook.md`](docs/ops/d2-runbook.md). No value below is final.
+Steps and commands: [`docs/ops/d2-runbook.md`](docs/ops/d2-runbook.md).
 
 | SOW evidence | Link |
 | --- | --- |
-| Registry contract on mainnet, verified build | TODO: mainnet contract id, deploy ledger, release `registry-v0.1.1` |
-| Human review of the registry contract | TODO: [review request, issue #16](https://github.com/thesatieofcoding/Spare/issues/16) (open). If there is no review by day 20, the contract is deployed labelled **unreviewed** and the review is published as a follow-up |
-| Demo foundation registered on mainnet | TODO: registration transaction |
-| Indexer running on a schedule | TODO: first green `indexer` workflow run, `data` branch snapshot |
-| Public dashboard | TODO: dashboard URL with the registered foundation |
-| Demo subdomain | TODO: `demo.donatespare.xyz` |
+| Registry on mainnet, source verified (stellar-expert `soroban-build-workflow`) | Contract [`CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4`](https://stellar.expert/explorer/public/contract/CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4), deployed in ledger 65795494 from the verified build [`registry-v0.1.1`](https://github.com/thesatieofcoding/Spare/releases/tag/registry-v0.1.1_spare-registry_pkg0.1.1_cli25.1.0) (wasm sha256 `643875af9b259c4c8fc83b68b217ec1b289833509c1778c9a42a5ee66095f3a2`, build attestation). Upload [`a3d4f426…`](https://stellar.expert/explorer/public/tx/a3d4f426b47fd60ffe04c28d0d60db15871a44ef6f7947d5b09c69d501b6b5c5) · creation [`e45be973…`](https://stellar.expert/explorer/public/tx/e45be97393d4ef7baabe8dc7fd9bcf1442e132c4bb62e55a86d35713a8520896) |
+| Contract review by a Stellar Chile developer | **Unreviewed.** No review was received by day 20, so per the SOW the contract is deployed labelled **unreviewed**. The request stays open in [issue #16](https://github.com/thesatieofcoding/Spare/issues/16); the review is published there as a follow-up, every finding with its status and commit |
+| Demo foundation registered and domain-verified at demo.donatespare.xyz | `register` signed by the foundation's own account: [`04ad9e57…`](https://stellar.expert/explorer/public/tx/04ad9e57391f012c869f0681ea61447520140708aebe34093db0e51f1f637976). Listed in [`demo.donatespare.xyz/.well-known/stellar.toml`](https://demo.donatespare.xyz/.well-known/stellar.toml). An account the builder controls: demo donations return to the builder and are labelled **Demo** on the dashboard |
+| Dashboard showing the demo app's mainnet donations with transaction links | [donatespare.xyz/dashboard](https://donatespare.xyz/dashboard/) · [demo foundation page](https://donatespare.xyz/dashboard/GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ/): 0.30 USDC through Spare in 3 donations from `spare-demo`, each linked to its transaction, no donor addresses |
+| Indexer running on a schedule | [`indexer` workflow](https://github.com/thesatieofcoding/Spare/actions/workflows/indexer.yml), every 3 hours; first mainnet runs [rebuild](https://github.com/thesatieofcoding/Spare/actions/runs/47019554326) and [index](https://github.com/thesatieofcoding/Spare/actions/runs/47019781954); snapshot on the [`data` branch](https://github.com/thesatieofcoding/Spare/blob/data/snapshot.json) |
+| Demo app on its subdomain | [demo.donatespare.xyz](https://demo.donatespare.xyz) |
+| Green CI run | [CI on `main`](https://github.com/thesatieofcoding/Spare/actions/workflows/ci.yml?query=branch%3Amain) |
 
 ## Development
 
