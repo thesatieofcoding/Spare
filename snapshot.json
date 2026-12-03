@@ -1,15 +1,17 @@
 {
   "schemaVersion": 1,
   "network": "mainnet",
-  "registryContracts": [],
+  "registryContracts": [
+    "CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4"
+  ],
   "data": {
     "foundations": [],
     "donations": []
   },
   "observations": {
-    "generatedAt": "2026-11-18T18:47:49.236Z",
+    "generatedAt": "2026-12-03T02:25:44.079Z",
     "cursors": {
-      "rpcLedger": null,
+      "rpcLedger": 65795724,
       "registryCursor": null,
       "paymentsCursor": null
     },
