@@ -11,7 +11,7 @@
   "observations": {
     "generatedAt": "2026-12-03T02:25:44.079Z",
     "cursors": {
-      "rpcLedger": 65795724,
+      "rpcLedger": null,
       "registryCursor": null,
       "paymentsCursor": null
     },
