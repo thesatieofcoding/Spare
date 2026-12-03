@@ -128,17 +128,16 @@ Create the deploy hook in Vercel (Project settings, Git, Deploy Hooks, branch `m
 
 ## 8. First indexer runs (Maintainer)
 
-RPC keeps only about 7 days of history, so run within 7 days of the deploy. Start with a rebuild (replays Horizon, never RPC; also sets the RPC cursor), then an incremental index:
+RPC keeps only about 7 days of history, so run within 7 days of the deploy. The first run must be `index`: it reads registry events from `startLedger` (within RPC retention), which is the only way `register` events reach the indexer. `rebuild` is for recovery after a gap only; it replays Horizon payments, never RPC, and does not move the RPC cursor.
 
 ```
-gh workflow run indexer.yml --repo thesatieofcoding/Spare -f mode=rebuild
-gh run watch --repo thesatieofcoding/Spare                      # pick the run
 gh workflow run indexer.yml --repo thesatieofcoding/Spare -f mode=index
+gh run watch --repo thesatieofcoding/Spare                      # pick the run
 ```
 
 The workflow then runs on cron `17 */3 * * *` in `index` mode. Check the `data` branch has a new `snapshot.json` commit (`chore(data): update snapshot`).
 
-Local dry run (no push): `pnpm -C packages/spare-indexer start rebuild --network mainnet --out /tmp/snapshot.json`.
+Local dry run (no push): `pnpm -C packages/spare-indexer start index --network mainnet --out /tmp/snapshot.json`.
 
 ## 9. Verify the dashboard (Maintainer)
 
@@ -165,7 +164,7 @@ Fill the TODO rows of "Deliverable 2 evidence" in `README.md`: mainnet registry 
 
 | Symptom | Meaning | Action |
 |---|---|---|
-| Indexer exit **2** (`RPC history gap`) | The last cursor fell outside RPC retention (~7 days). | Run the workflow with `mode=rebuild` (Horizon replay; never RPC). Then the cron resumes. |
+| Indexer exit **2** (`RPC history gap`) | The last cursor fell outside RPC retention (~7 days). | `rebuild` no longer moves the RPC cursor (it would skip registry events), so it does not clear the gap: payments are re-derived from Horizon, but registry events in the gap must be recovered by adding the affected foundations to `seedAccounts`, then clearing `rpcLedger` in the snapshot so `index` restarts from `startLedger` (or a newer one if retention requires). |
 | Indexer exit **3** | Config or usage error: empty `registryContracts`, missing `SPARE_RPC_URL`, bad flags. | Fix `indexer.config.json` or the secret; nothing was written. |
 | Indexer exit **1** | Runtime error (RPC or Horizon unavailable, snapshot failed the privacy guard). | Re-run; the previous snapshot stays unchanged (writes are atomic). |
 | `::warning::` near expiry | A registry entry is close to TTL expiry. | The foundation signs `update` with the same name and website to extend the TTL (an archived entry is restored automatically by that call). `register` is only for reactivating a deactivated entry. |

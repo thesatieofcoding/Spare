@@ -22,8 +22,10 @@ export async function runRebuild(config: IndexerConfig, deps: RebuildDeps): Prom
   const known = new Set((prev?.data.foundations ?? []).map((f) => f.account));
   const state = reduceRegistry([...eventsFromFoundations(prev?.data.foundations ?? []), ...seedEvents(config.seedAccounts, known)]);
 
-  // Payments are covered up to Horizon's latest ledger; the next `index` run resumes right after it.
-  const covered = await deps.horizon.latestLedger();
+  // Registry events only arrive via RPC, which rebuild never reads. So the RPC cursor must NOT
+  // advance: moving it to Horizon's latest ledger would make the next `index` skip register events
+  // in between. Keep the previous cursor (null on a fresh snapshot => index starts at startLedger);
+  // if that falls outside RPC retention, `index` reports `gap` loudly instead of silently losing events.
   const observed = [];
   for (const account of state.keys()) observed.push(...(await collect(deps.horizon.payments(account))));
 
@@ -35,7 +37,7 @@ export async function runRebuild(config: IndexerConfig, deps: RebuildDeps): Prom
     verified: await verifyAll(state, deps.verifier),
     // No RPC here: carry TTL observations forward; the next `index` run refreshes them.
     ttl: new Map(Object.entries(prev?.observations.foundations ?? {}).map(([k, v]) => [k, v.ttl])),
-    cursors: { registryCursor: null, paymentsCursor: null, ...prev?.observations.cursors, rpcLedger: covered },
+    cursors: { registryCursor: null, paymentsCursor: null, ...prev?.observations.cursors, rpcLedger: prev?.observations.cursors.rpcLedger ?? null },
     now: deps.clock.now(),
   });
   if (!serializeSnapshot(snapshot).ok) return { status: "error", reason: "privacy guard: snapshot contains a non-allowed account address" };
