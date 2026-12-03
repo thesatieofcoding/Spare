@@ -124,7 +124,7 @@ Accounts: mainnet foundation `GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOK
 
 ## Deliverable 2 evidence
 
-Steps and commands: [`docs/ops/d2-runbook.md`](docs/ops/d2-runbook.md).
+Steps and commands: [`docs/ops/d2-runbook.md`](docs/ops/d2-runbook.md). Final report: [`docs/final-report.md`](docs/final-report.md).
 
 | SOW evidence | Link |
 | --- | --- |
