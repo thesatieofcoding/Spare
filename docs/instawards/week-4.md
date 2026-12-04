@@ -38,6 +38,6 @@ Both deliverables are complete on mainnet and every item can be checked from the
 
 ## Links
 
-- Video: _added when published_
-- Post on X: _added when published_
+- Video: https://github.com/thesatieofcoding/Spare/releases/download/instawards-week-4/instawards-week-4.mp4 (English subtitles: [instawards-week-4.en.srt](https://github.com/thesatieofcoding/Spare/releases/download/instawards-week-4/instawards-week-4.en.srt))
+- Post on X: https://x.com/sparexlm/status/2128995262811050212
 - Commits: https://github.com/thesatieofcoding/Spare/commits/main
