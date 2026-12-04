@@ -97,10 +97,10 @@ Building your own UI? Use [`spare-sdk`](packages/spare-sdk) directly: `addDonati
 | --- | --- | --- |
 | [`spare-sdk`](packages/spare-sdk) | Core TypeScript library: classic bundling, Soroban follow-up, eligibility checks, `stellar.toml` verification, donations paid in USDC or XLM (path payment; the foundation always receives USDC). | ✅ [npm](https://www.npmjs.com/package/spare-sdk) |
 | [`spare-wallets-kit`](packages/spare-wallets-kit) | Stellar Wallets Kit wrapper with an accessible confirmation modal (EN/ES, light/dark, amount picker). | ✅ [npm](https://www.npmjs.com/package/spare-wallets-kit) |
-| [`contracts/registry`](contracts/registry) | Soroban foundation registry. No admin, no upgrade function, no funds. | ✅ Built · testnet · mainnet pending (D2) |
+| [`contracts/registry`](contracts/registry) | Soroban foundation registry. No admin, no upgrade function, no funds. | ✅ [Mainnet](https://stellar.expert/explorer/public/contract/CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4) · source verified · unreviewed |
 | [`apps/website`](apps/website) | Site, docs and demo (Astro, EN/ES, light/dark). | ✅ [donatespare.xyz](https://donatespare.xyz) |
 | Demo app | Classic payment + donation and Soroban call + follow-up, on testnet and mainnet. | ✅ [donatespare.xyz/demo](https://donatespare.xyz/demo/) |
-| [`packages/spare-indexer`](packages/spare-indexer) | Indexer: ingests registry events and tagged USDC payments every 3 hours into `snapshot.json` on the `data` branch; rebuildable from Horizon. | ✅ Built · mainnet registry pending (D2) |
+| [`packages/spare-indexer`](packages/spare-indexer) | Indexer: ingests registry events and tagged USDC payments every 3 hours into `snapshot.json` on the `data` branch; rebuildable from Horizon. | ✅ Running on mainnet every 3 hours |
 | Dashboard | Static pages per foundation (verified and active only): total via Spare, count, apps, unattributed apart, transaction links; never donor addresses. Built from `data` at deploy time. | ✅ Built · [donatespare.xyz/en/dashboard](https://donatespare.xyz/en/dashboard/) |
 
 ## Deliverable 1 evidence
