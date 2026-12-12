@@ -27,7 +27,10 @@ export function fakeRpc(o: FakeRpcOpts = {}): RpcPort & { cursors: Cursor[] } {
       cursors.push(c);
       return from((o.events ?? []).filter((e) => ids.includes(e.contractId) && keep(e.ledger, c)));
     },
-    usdcTransfers: (to, c) => from((o.transfers ?? []).filter((t) => to.includes(t.to) && keep(t.ledger, c))),
+    usdcTransfers: (to, c) => {
+      cursors.push(c);
+      return from((o.transfers ?? []).filter((t) => to.includes(t.to) && keep(t.ledger, c)));
+    },
     liveUntil: async () => (o.liveUntil === undefined ? 5_000_000 : o.liveUntil),
   };
 }

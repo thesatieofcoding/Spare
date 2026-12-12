@@ -7,6 +7,18 @@ import type { Cursor, RpcPort } from "../ports.js";
 /** Calls one JSON-RPC method and returns `result`; throws on transport or JSON-RPC errors. */
 export type RpcTransport = (method: string, params?: unknown) => Promise<unknown>;
 
+/** A JSON-RPC error answer; `code` lets callers react to a specific node refusal. */
+export class RpcError extends Error {
+  constructor(
+    readonly method: string,
+    readonly code: number,
+    detail: string,
+  ) {
+    super(`RPC ${method}: ${code} ${detail}`);
+    this.name = "RpcError";
+  }
+}
+
 export function createJsonRpcTransport(opts: { url: string; fetch: FetchLike }): RpcTransport {
   let id = 0;
   return async (method, params) => {
@@ -17,7 +29,7 @@ export function createJsonRpcTransport(opts: { url: string; fetch: FetchLike }):
     });
     if (!res.ok) throw new Error(`RPC ${method}: HTTP ${res.status}`);
     const body = (await res.json()) as { result?: unknown; error?: { code: number; message: string } };
-    if (body.error !== undefined) throw new Error(`RPC ${method}: ${body.error.code} ${body.error.message}`);
+    if (body.error !== undefined) throw new RpcError(method, body.error.code, body.error.message);
     return body.result;
   };
 }
@@ -52,6 +64,12 @@ interface TxInfo {
 /** getEvents limits: <=5 contractIds per filter, <=5 topic patterns per filter, <=5 filters per request. */
 const MAX = 5;
 const PAGE_LIMIT = 200;
+/** stellar-rpc scans at most 10,000 ledgers per getEvents call, so a wider window gains nothing. */
+const MAX_WINDOW = 10_000;
+/** stellar-rpc refuses a getEvents scan that runs past its execution limit (busy contracts such as the USDC SAC). */
+const PROCESSING_LIMIT = -32001;
+/** Node maximum page (stellar-rpc default `max-events-limit`); used only for a ledger holding more than PAGE_LIMIT matches. */
+const MAX_PAGE_LIMIT = 10_000;
 
 function chunks<T>(xs: readonly T[], n: number): T[][] {
   const out: T[][] = [];
@@ -117,24 +135,56 @@ export function createRpcAdapter(opts: RpcAdapterOptions): RpcPort {
     return { oldestLedger: h.oldestLedger, latestLedger: h.latestLedger };
   }
 
-  /** Paginates by cursor (empty pages still advance it) until the tip; dedupes by event id. */
+  /**
+   * Reads ledgers [from, tip] in explicit windows (startLedger/endLedger, never an open-ended scan). A node
+   * refuses a scan that runs past its execution limit (-32001): the same start is then retried on half the
+   * window, kept for the rest of the pass, so a pass is refused at most 14 times (10,000 down to 1 ledger)
+   * before the error surfaces. The next window starts right after the last ledger the node reports as scanned,
+   * and a full page restarts inside its last event's ledger, so no ledger is skipped. Dedupes by event id.
+   */
   async function* rawEvents(filterGroups: unknown[][], from: Cursor): AsyncGenerator<RawEvent> {
-    if (from.ledger > (await health()).latestLedger) return;
+    const tip = from.until ?? (await health()).latestLedger;
     const seen = new Set<string>();
+    const fresh = function* (events: RawEvent[]): Generator<RawEvent> {
+      for (const e of events) {
+        if (seen.has(e.id) || e.inSuccessfulContractCall === false) continue;
+        seen.add(e.id);
+        yield e;
+      }
+    };
     for (const filters of filterGroups) {
-      let cursor: string | undefined;
-      for (;;) {
-        const pagination = cursor === undefined ? { limit: PAGE_LIMIT } : { limit: PAGE_LIMIT, cursor };
-        const page = (await transport("getEvents", { ...(cursor === undefined ? { startLedger: from.ledger } : {}), filters, pagination })) as EventsPage;
-        for (const e of page.events) {
-          if (seen.has(e.id) || e.inSuccessfulContractCall === false) continue;
-          seen.add(e.id);
-          yield e;
+      const getEvents = (startLedger: number, endLedger: number, limit: number) =>
+        transport("getEvents", { startLedger, endLedger, filters, pagination: { limit } }) as Promise<EventsPage>;
+      let window = MAX_WINDOW;
+      let start = from.ledger;
+      while (start <= tip) {
+        const end = Math.min(start + window, tip + 1); // endLedger is exclusive
+        let page: EventsPage;
+        try {
+          page = await getEvents(start, end, PAGE_LIMIT);
+        } catch (err) {
+          if (!(err instanceof RpcError) || err.code !== PROCESSING_LIMIT || window === 1) throw err;
+          window = Math.floor(window / 2);
+          continue;
         }
-        if (page.cursor === undefined || page.cursor === cursor) break;
-        // A full page may end inside the tip ledger with more events behind it: only stop at the tip on a short page.
-        if (page.events.length < PAGE_LIMIT && ledgerOfCursor(page.cursor) >= page.latestLedger) break;
-        cursor = page.cursor;
+        yield* fresh(page.events);
+        if (page.events.length >= PAGE_LIMIT) {
+          // More events may follow inside the last event's ledger: restart there (already seen ids are skipped).
+          const last = page.events.at(-1)!.ledger;
+          if (last > start) {
+            start = last;
+            continue;
+          }
+          // The start ledger alone holds a full page: read it with the node's maximum page.
+          const one = await getEvents(start, start + 1, MAX_PAGE_LIMIT);
+          if (one.events.length >= MAX_PAGE_LIMIT) throw new Error(`getEvents: ledger ${start} holds ${MAX_PAGE_LIMIT}+ matching events; refusing to skip any`);
+          yield* fresh(one.events);
+          start += 1;
+          continue;
+        }
+        const scanned = page.cursor === undefined ? start - 1 : Math.min(ledgerOfCursor(page.cursor), end - 1);
+        if (scanned < start) throw new Error(`getEvents made no progress at ledger ${start} (cursor ${page.cursor ?? "none"})`);
+        start = scanned + 1;
       }
     }
   }

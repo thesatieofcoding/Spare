@@ -62,10 +62,22 @@ describe("runIndex", () => {
     const store = memStore();
     const first = fakeRpc({ events: [reg(100)], latest: 700 });
     await runIndex(config, deps({ store, rpc: first }));
-    expect(first.cursors[0]).toEqual({ ledger: 10 });
+    expect(first.cursors[0]!.ledger).toBe(10);
     const second = fakeRpc({ latest: 800 });
     await runIndex(config, deps({ store, rpc: second }));
-    expect(second.cursors[0]).toEqual({ ledger: 701 });
+    expect(second.cursors[0]!.ledger).toBe(701);
+  });
+
+  it("reads RPC through exactly the ledger it stores as the cursor, so the next run cannot skip unread ledgers", async () => {
+    const store = memStore();
+    const rpc = fakeRpc({ events: [reg(100)], latest: 700 });
+    await runIndex(config, deps({ store, rpc }));
+    // registry events, then USDC transfers: both end at the ledger stored as rpcLedger
+    expect(rpc.cursors).toEqual([
+      { ledger: 10, until: 700 },
+      { ledger: 10, until: 700 },
+    ]);
+    expect(store.current!.observations.cursors.rpcLedger).toBe(700);
   });
 
   it("reports a gap (no write) when the cursor fell out of RPC retention", async () => {

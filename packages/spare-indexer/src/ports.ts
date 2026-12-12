@@ -5,6 +5,8 @@ import type { TransferObservation } from "./domain/types.js";
 /** Resume point for RPC reads: first ledger to read from (inclusive). */
 export interface Cursor {
   ledger: number;
+  /** Last ledger to read (inclusive); the node's latest ledger when omitted. `index` passes the ledger it stores as its cursor. */
+  until?: number;
 }
 
 export interface RpcPort {

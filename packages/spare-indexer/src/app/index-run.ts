@@ -30,7 +30,8 @@ export async function runIndex(config: IndexerConfig, deps: IndexDeps): Promise<
   const from = prevCursors.rpcLedger === null ? config.startLedger : prevCursors.rpcLedger + 1;
   if (from < health.oldestLedger) return { status: "gap", rpcLedger: prevCursors.rpcLedger, oldestLedger: health.oldestLedger };
 
-  const cursor = { ledger: from };
+  // Read exactly through the ledger stored as the cursor below, so the next run cannot skip unread ledgers.
+  const cursor = { ledger: from, until: health.latestLedger };
   const events = [
     ...eventsFromFoundations(prev?.data.foundations ?? []),
     ...(await collect(deps.rpc.registryEvents(config.registryContracts, cursor))),
