@@ -1,12 +1,22 @@
 #!/usr/bin/env node
-// Asserts the built registry WASM exports exactly the allowed contract functions
-// (no admin/upgrade entry points). Usage: node scripts/check-registry-exports.mjs [path.wasm]
+// Asserts a built contract WASM exports exactly the allowed contract functions
+// (no upgrade entry point; the registry has no admin either).
+// Usage: node scripts/check-registry-exports.mjs [--contract registry|foundations] [path.wasm]
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const ALLOWLIST = ["register", "update", "deactivate", "get", "is_active"];
+export const CONTRACTS = {
+  registry: { allowlist: ALLOWLIST, wasm: "target/wasm32v1-none/release/spare_registry.wasm" },
+  foundations: {
+    allowlist: [
+      "__constructor", "apply", "approve", "reject", "suspend", "withdraw",
+      "propose_admin", "accept_admin", "get", "admin", "pending_admin",
+    ],
+    wasm: "target/wasm32v1-none/release/spare_foundations.wasm",
+  },
+};
 const FUNC_KIND = 0;
-const DEFAULT_WASM = "target/wasm32v1-none/release/spare_registry.wasm";
 
 function readLeb(buf, pos) {
   let result = 0;
@@ -53,19 +63,32 @@ export function parseWasmExports(buf) {
   return [];
 }
 
-export function checkExports(buf) {
+export function checkExports(buf, allowlist = ALLOWLIST) {
   const fns = parseWasmExports(buf).filter((e) => e.kind === FUNC_KIND).map((e) => e.name);
-  const extra = fns.filter((n) => !ALLOWLIST.includes(n)).sort();
-  const missing = ALLOWLIST.filter((n) => !fns.includes(n)).sort();
+  const extra = fns.filter((n) => !allowlist.includes(n)).sort();
+  const missing = allowlist.filter((n) => !fns.includes(n)).sort();
   return { ok: extra.length === 0 && missing.length === 0, extra, missing };
 }
 
+/** `[--contract <name>] [path.wasm]`; defaults to the registry and its release WASM. */
+export function parseArgs(argv) {
+  let contract = "registry";
+  let file;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--contract") contract = argv[++i];
+    else file = argv[i];
+  }
+  if (!Object.hasOwn(CONTRACTS, contract)) throw new Error(`unknown contract: ${contract}`);
+  return { contract, file: file ?? CONTRACTS[contract].wasm };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const file = process.argv[2] ?? DEFAULT_WASM;
-  const r = checkExports(readFileSync(file));
+  const { contract, file } = parseArgs(process.argv.slice(2));
+  const { allowlist } = CONTRACTS[contract];
+  const r = checkExports(readFileSync(file), allowlist);
   if (!r.ok) {
-    console.error(`registry exports mismatch in ${file}: extra=[${r.extra}] missing=[${r.missing}]`);
+    console.error(`${contract} exports mismatch in ${file}: extra=[${r.extra}] missing=[${r.missing}]`);
     process.exit(1);
   }
-  console.log(`registry exports OK: ${[...ALLOWLIST].sort().join(",")}`);
+  console.log(`${contract} exports OK: ${[...allowlist].sort().join(",")}`);
 }

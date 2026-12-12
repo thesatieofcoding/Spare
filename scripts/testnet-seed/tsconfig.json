@@ -1,0 +1,30 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
+    "baseUrl": ".",
+    "noEmit": true,
+    "paths": {
+      "@stellar/stellar-sdk": [
+        "../../packages/spare-sdk/node_modules/@stellar/stellar-sdk/lib/esm/index.js"
+      ],
+      "smol-toml": [
+        "../../packages/spare-sdk/node_modules/smol-toml/dist/index.js"
+      ]
+    },
+    "typeRoots": [
+      "../../packages/spare-sdk/node_modules/@types"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "run.mts"
+  ]
+}

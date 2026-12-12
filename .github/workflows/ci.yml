@@ -77,6 +77,14 @@ jobs:
       - run: cargo test -p spare-registry
       - run: cargo build -p spare-registry --release --target wasm32v1-none
       - run: node scripts/check-registry-exports.mjs
+  foundations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo test -p spare-foundations
+      - run: cargo build -p spare-foundations --release --target wasm32v1-none
+      - run: node scripts/check-registry-exports.mjs --contract foundations
   scripts:
     runs-on: ubuntu-latest
     steps:

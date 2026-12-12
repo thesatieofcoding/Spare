@@ -33,3 +33,6 @@ kuyfi-report-*.json
 
 # local screen recordings (published as release assets)
 VIDEO/
+
+# Testnet keys with secrets and recovery phrases (local only, never commit)
+testnet-keys.local.md

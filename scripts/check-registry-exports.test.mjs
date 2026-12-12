@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ALLOWLIST, checkExports, parseWasmExports } from "./check-registry-exports.mjs";
+import { ALLOWLIST, CONTRACTS, checkExports, parseArgs, parseWasmExports } from "./check-registry-exports.mjs";
 
 const u8 = (n) => {
   const out = [];
@@ -57,4 +57,31 @@ test("fails on a missing function export", () => {
 
 test("rejects non-wasm input", () => {
   assert.throws(() => parseWasmExports(Buffer.from("nope")), /wasm/i);
+});
+
+test("foundations allowlist is exactly its eleven functions (no upgrade)", () => {
+  assert.deepEqual([...CONTRACTS.foundations.allowlist].sort(), [
+    "__constructor", "accept_admin", "admin", "apply", "approve", "get",
+    "pending_admin", "propose_admin", "reject", "suspend", "withdraw",
+  ]);
+  assert.equal(CONTRACTS.registry.allowlist, ALLOWLIST);
+});
+
+test("checkExports uses the allowlist it is given", () => {
+  const fns = [...CONTRACTS.foundations.allowlist].map((n) => [n, 0]);
+  assert.equal(checkExports(wasm(fns), CONTRACTS.foundations.allowlist).ok, true);
+  assert.equal(checkExports(wasm(fns)).ok, false, "registry allowlist is the default");
+  const r = checkExports(wasm([...fns, ["upgrade", 0]]), CONTRACTS.foundations.allowlist);
+  assert.deepEqual(r.extra, ["upgrade"]);
+});
+
+test("parseArgs picks the contract and the wasm path", () => {
+  assert.deepEqual(parseArgs([]), { contract: "registry", file: CONTRACTS.registry.wasm });
+  assert.deepEqual(parseArgs(["x.wasm"]), { contract: "registry", file: "x.wasm" });
+  assert.deepEqual(parseArgs(["--contract", "foundations"]), {
+    contract: "foundations",
+    file: "target/wasm32v1-none/release/spare_foundations.wasm",
+  });
+  assert.deepEqual(parseArgs(["--contract", "foundations", "y.wasm"]), { contract: "foundations", file: "y.wasm" });
+  assert.throws(() => parseArgs(["--contract", "nope"]), /unknown contract/);
 });

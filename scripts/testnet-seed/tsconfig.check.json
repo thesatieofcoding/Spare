@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@stellar/stellar-sdk": ["../../packages/spare-sdk/node_modules/@stellar/stellar-sdk"],
+      "smol-toml": ["../../packages/spare-sdk/node_modules/smol-toml"]
+    }
+  }
+}

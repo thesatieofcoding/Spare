@@ -1,0 +1,9 @@
+# SEP-1 stellar.toml of a Spare TESTNET demo foundation. Not a real charity.
+VERSION = "2.0.0"
+NETWORK_PASSPHRASE = "Test SDF Network ; September 2015"
+ACCOUNTS = ["GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B"]
+
+[DOCUMENTATION]
+ORG_NAME = "Fundación Demo Uno"
+ORG_URL = "https://uno.demo.donatespare.xyz"
+ORG_DESCRIPTION = "Spare testnet demo foundation, operated by the Spare builder to show the approval flow. Not a registered non-profit."
