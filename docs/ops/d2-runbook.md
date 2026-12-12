@@ -160,6 +160,31 @@ If the build fails on a GitHub rate limit, set `GITHUB_TOKEN` (read-only) in the
 
 Fill the TODO rows of "Deliverable 2 evidence" in `README.md`: mainnet registry contract id (link to stellar.expert contract page), the verified build link, review issue #16 (and the "unreviewed" label if the fallback applied), dashboard URL, demo subdomain, first indexer run and the registration transaction.
 
+## 12. Recovery: indexer stopped by getEvents -32001 (December 2026)
+
+From 2026-12-09 05:40 UTC every scheduled `index` run failed with `RPC getEvents: -32001 [-32001] request exceeded processing limit threshold` (first failed run 48237811738). stellar-rpc scans at most 10,000 ledgers per `getEvents` call and aborts a scan that runs past its execution limit (10 s by default). The USDC SAC is busy enough that the open-ended scan from the cursor no longer fit. Nothing was written, so the cursor stayed at `rpcLedger` 65892523 (2026-12-08 18:17 UTC). The fix reads explicit `startLedger`/`endLedger` windows of at most 10,000 ledgers and retries a refused window on half its size (at most 14 times per pass), so the next scheduled run catches up on its own.
+
+Deadline: ledger 65892524 leaves a 7-day RPC retention window around **2026-12-15 19:00 UTC**. A provider with shorter retention drops it sooner, so check `oldestLedger` from `getHealth` on the provider behind `SPARE_RPC_URL`. If the fix reaches `main` before then, nothing else is needed.
+
+If it lands later, `index` exits 2 (`RPC history gap`). Backfill without RPC replay:
+
+1. Payments: run `rebuild`. It replays the full payment history of every known foundation from Horizon (never RPC), the gap included, and leaves `rpcLedger` unchanged.
+   ```
+   gh workflow run indexer.yml --repo thesatieofcoding/Spare -f mode=rebuild
+   ```
+2. Registry events: Horizon does not carry them. Check the registry contract `CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4` on stellar.expert for `register`, `update` or `deactivate` calls between ledger 65892524 and the new cursor of step 3; add any foundation registered there to `seedAccounts` (section 6). Up to ledger 65951195 (2026-12-12) there were none: a local `index` run with the fix read ledgers 65892524 to 65951195 from RPC without new registry events or donations, and Horizon shows no payment to the demo foundation after ledger 65803133 (2026-12-03).
+3. After the rebuild run has pushed, move the cursor into retention on the `data` branch (Maintainer, manual commit). `+ 720` ledgers (about one hour) keeps the start inside retention until the next run; payments before it are already covered by step 1.
+   ```
+   oldest=$(curl -s "$SPARE_RPC_URL" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | jq .result.oldestLedger)
+   git clone --branch data --single-branch https://github.com/thesatieofcoding/Spare.git /tmp/spare-data && cd /tmp/spare-data
+   jq --argjson c "$((oldest + 720))" '.observations.cursors.rpcLedger = $c' snapshot.json > s.json && mv s.json snapshot.json
+   git commit -am "chore(data): move rpc cursor into retention after the getEvents outage" && git push origin HEAD:data
+   ```
+4. Run `index` and check that the run is green and `rpcLedger` advanced:
+   ```
+   gh workflow run indexer.yml --repo thesatieofcoding/Spare -f mode=index
+   ```
+
 ## Failure and rollback notes
 
 | Symptom | Meaning | Action |
@@ -167,6 +192,7 @@ Fill the TODO rows of "Deliverable 2 evidence" in `README.md`: mainnet registry 
 | Indexer exit **2** (`RPC history gap`) | The last cursor fell outside RPC retention (~7 days). | `rebuild` no longer moves the RPC cursor (it would skip registry events), so it does not clear the gap: payments are re-derived from Horizon, but registry events in the gap must be recovered by adding the affected foundations to `seedAccounts`, then clearing `rpcLedger` in the snapshot so `index` restarts from `startLedger` (or a newer one if retention requires). |
 | Indexer exit **3** | Config or usage error: empty `registryContracts`, missing `SPARE_RPC_URL`, bad flags. | Fix `indexer.config.json` or the secret; nothing was written. |
 | Indexer exit **1** | Runtime error (RPC or Horizon unavailable, snapshot failed the privacy guard). | Re-run; the previous snapshot stays unchanged (writes are atomic). |
+| Exit **1** with `RPC getEvents: -32001 ... processing limit threshold` | The RPC node refused even a one-ledger `getEvents` scan after 14 halvings (10,000 down to 1 ledger). Nothing was written. | Re-run later. If it persists, point `SPARE_RPC_URL` at another provider before the cursor leaves retention (section 12). |
 | `::warning::` near expiry | A registry entry is close to TTL expiry. | The foundation signs `update` with the same name and website to extend the TTL (an archived entry is restored automatically by that call). `register` is only for reactivating a deactivated entry. |
 | Wrong contract deployed | No admin, no upgrade. | Deploy a new one (step 4), point the config at the new id, add the old id only if its history must stay. |
 | Bad snapshot on `data` | Dashboard shows wrong data. | Revert the last `data` commit, or run `mode=rebuild`; the website picks it up on the next build. |
