@@ -56,16 +56,16 @@
     ]
   },
   "observations": {
-    "generatedAt": "2026-12-17T12:57:55.374Z",
+    "generatedAt": "2026-12-17T19:44:19.189Z",
     "cursors": {
-      "rpcLedger": 66044189,
+      "rpcLedger": 66049065,
       "registryCursor": null,
       "paymentsCursor": null
     },
     "foundations": {
       "GBTDED5SE2QAKFQ3Y6NY75QGCKQTQ3Z6H3ZYM4PWUX3X36QMOKEEJFPQ": {
         "verified": true,
-        "checkedAt": "2026-12-17T12:57:55.374Z",
+        "checkedAt": "2026-12-17T19:44:19.189Z",
         "ttl": {
           "liveUntilLedger": 68905903,
           "nearExpiry": false
