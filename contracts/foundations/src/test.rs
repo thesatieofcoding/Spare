@@ -4,8 +4,8 @@ use soroban_sdk::{
     symbol_short,
     testutils::{
         storage::{Instance as _, Persistent as _},
-        Address as _, AuthorizedFunction, AuthorizedInvocation, Events as _, Ledger as _, MockAuth,
-        MockAuthInvoke,
+        Address as _, AuthorizedFunction, AuthorizedInvocation, Deployer as _, Events as _, Ledger as _,
+        MockAuth, MockAuthInvoke,
     },
     vec, Address, BytesN, Env, IntoVal, String, Symbol, Val, Vec,
 };
@@ -767,6 +767,23 @@ fn admin_rotation_re_extends_the_instance_after_decay() {
     decay(&env);
     c.accept_admin();
     assert_eq!(instance_ttl(&env, &id), EXTEND_TO);
+}
+
+/// Rent for the contract code at `max_ttl` is above the fee a transaction can carry on testnet, so
+/// the code is extended on its own (`ExtendFootprintTTL`, no auth), never inside a contract call.
+#[test]
+fn no_call_extends_the_contract_code_ttl() {
+    let (env, c, id, _) = setup();
+    env.mock_all_auths();
+    let code_ttl = || env.deployer().get_contract_code_ttl(&id);
+    assert_eq!(code_ttl(), MIN_PERSISTENT_TTL - 1, "constructor");
+    let a = applicant(&env, &c);
+    c.approve(&a, &h(&env, 9));
+    c.suspend(&a, &r(&env, "R01"), &h(&env, 9));
+    c.withdraw(&a);
+    c.propose_admin(&Address::generate(&env));
+    c.accept_admin();
+    assert_eq!(code_ttl(), MIN_PERSISTENT_TTL - 1);
 }
 
 #[test]

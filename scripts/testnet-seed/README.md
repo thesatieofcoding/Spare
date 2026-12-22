@@ -2,8 +2,8 @@
 
 Recreates the testnet setup of the [`spare-foundations`](../../contracts/foundations) contract from scratch. Run it for the first deploy and again after every testnet reset; the README must then list the new contract id within 24 hours.
 
-1. **Admin account, 2 of 3.** Three signers of weight 1: two local keys and the Ledger. Every threshold is 2 and the master key has weight 0. This is applied only while the master key still signs; an account that is already configured is never changed.
-2. **New contract.** Built from source and deployed with the admin as constructor argument.
+1. **Admin account, 2 of 3.** Three signers of weight 1: two local keys and a wallet account. Every threshold is 2 and the master key has weight 0. This is applied only while the master key still signs; an account that is already configured is never changed.
+2. **New contract.** Built from source and deployed with the admin as constructor argument. The contract code is extended to about 60 days in its own transaction, because the contract only extends its instance and entries.
 3. **Demo foundations.** Funded by friendbot, given a testnet USDC trustline, then each calls `apply` with the hash of its served evidence file.
 4. **Demo decisions.** For each decision, the script runs policy checks 1, 2, 3 and 5. It refuses to approve if any of them fails. It then writes the note `decisions/<account>/<date>.md` and submits the decision with the note's hash. The admin is the transaction source, and the two local signers sign the envelope (2 of 3).
 
@@ -21,7 +21,7 @@ stellar keys generate spare-fdn-demo-uno
 stellar keys secret <name>        # back up each one
 ```
 
-The third admin signer is the Ledger: pass only its public key in `SPARE_LEDGER_SIGNER`. Use an account index other than the one holding funds, for example `stellar keys add spare-ledger-1 --ledger --hd-path 1`, then `stellar keys address spare-ledger-1`.
+The third admin signer is a wallet account (this sprint, Varial): pass only its public key in `SPARE_WALLET_SIGNER`. Use a testnet-only account with its recovery phrase backed up, not one holding funds.
 
 After a testnet reset the same keys recreate the same addresses, so the demo foundations' published files stay valid.
 
@@ -33,7 +33,7 @@ From the repository root (the script uses paths relative to it):
 cargo build -p spare-foundations --release --target wasm32v1-none
 packages/spare-sdk/node_modules/.bin/tsx --tsconfig scripts/testnet-seed/tsconfig.json scripts/testnet-seed/run.mts site
 #   → deploy apps/demo-foundations (see its README) and check the evidence URL
-SPARE_LEDGER_SIGNER=G... packages/spare-sdk/node_modules/.bin/tsx --tsconfig scripts/testnet-seed/tsconfig.json scripts/testnet-seed/run.mts run
+SPARE_WALLET_SIGNER=G... packages/spare-sdk/node_modules/.bin/tsx --tsconfig scripts/testnet-seed/tsconfig.json scripts/testnet-seed/run.mts run
 ```
 
 The script prints the contract id, the admin and signers, and every transaction link. Then:
@@ -45,11 +45,14 @@ Typecheck: `packages/spare-sdk/node_modules/.bin/tsc -p scripts/testnet-seed/tsc
 
 ## Refused non-admin `approve` (evidence for the SOW)
 
-A foundation's own key tries to approve its own application. Authorization fails during simulation, before anything is submitted, so no transaction reaches the chain. Record this in the terminal:
+A foundation's own key tries to approve its own application:
 
 ```
-stellar contract invoke --id <CONTRACT_ID> --source spare-fdn-demo-uno --network testnet \
-  -- approve --account $(stellar keys address spare-fdn-demo-uno) --note_hash 0000000000000000000000000000000000000000000000000000000000000000
+scripts/testnet-seed/refused-approve.sh <CONTRACT_ID>
 ```
+
+The application must be `Pending`; otherwise the contract would stop on its status (`InvalidStatus`), not on authorization. After a seed run, call `apply` again with the same data first, then approve it again with two admin signatures afterwards.
+
+The script shows two refusals: the CLI has no admin key to sign with, and the same call simulated with `--auth-mode enforce` fails in the contract with `Error(Auth, InvalidAction)`. It also checks that the status and the account sequence did not change, so nothing reached the chain.
 
 The matching unit test is `a_foundation_cannot_approve_itself` in `contracts/foundations/src/test.rs`.

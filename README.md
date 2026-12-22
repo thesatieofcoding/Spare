@@ -98,6 +98,7 @@ Building your own UI? Use [`spare-sdk`](packages/spare-sdk) directly: `addDonati
 | [`spare-sdk`](packages/spare-sdk) | Core TypeScript library: classic bundling, Soroban follow-up, eligibility checks, `stellar.toml` verification, donations paid in USDC or XLM (path payment; the foundation always receives USDC). | ✅ [npm](https://www.npmjs.com/package/spare-sdk) |
 | [`spare-wallets-kit`](packages/spare-wallets-kit) | Stellar Wallets Kit wrapper with an accessible confirmation modal (EN/ES, light/dark, amount picker). | ✅ [npm](https://www.npmjs.com/package/spare-wallets-kit) |
 | [`contracts/registry`](contracts/registry) | Soroban foundation registry. No admin, no upgrade function, no funds. | ✅ [Mainnet](https://stellar.expert/explorer/public/contract/CCUD2477YKCDKHAD4V5WIVUDPR36MHFUQI3CSWWTSMLAW735BHUWNDG4) · source verified · unreviewed |
+| [`contracts/foundations`](contracts/foundations) | Opt-in foundation approval: foundations apply, an admin decides under a [public policy](docs/approval-policy.md). No funds, no upgrade function. | 🧪 [Testnet](https://stellar.expert/explorer/testnet/contract/CDYZUEPKHMXBGT2HPYIYKAHCL3EXZ2H7O3K6UHZKL6JLXDB4DQYQDZGT) |
 | [`apps/website`](apps/website) | Site, docs and demo (Astro, EN/ES, light/dark). | ✅ [donatespare.xyz](https://donatespare.xyz) |
 | Demo app | Classic payment + donation and Soroban call + follow-up, on testnet and mainnet. | ✅ [donatespare.xyz/demo](https://donatespare.xyz/demo/) |
 | [`packages/spare-indexer`](packages/spare-indexer) | Indexer: ingests registry events and tagged USDC payments every 3 hours into `snapshot.json` on the `data` branch; rebuildable from Horizon. | ✅ Running on mainnet every 3 hours |
@@ -135,6 +136,20 @@ Steps and commands: [`docs/ops/d2-runbook.md`](docs/ops/d2-runbook.md). Final re
 | Indexer running on a schedule | [`indexer` workflow](https://github.com/thesatieofcoding/Spare/actions/workflows/indexer.yml), every 3 hours; first mainnet runs [rebuild](https://github.com/thesatieofcoding/Spare/actions/runs/47019554326) and [index](https://github.com/thesatieofcoding/Spare/actions/runs/47019781954); snapshot on the [`data` branch](https://github.com/thesatieofcoding/Spare/blob/data/snapshot.json) |
 | Demo app on its subdomain | [demo.donatespare.xyz](https://demo.donatespare.xyz) |
 | Green CI run | [CI on `main`](https://github.com/thesatieofcoding/Spare/actions/workflows/ci.yml?query=branch%3Amain) |
+
+## Testnet: foundation approval
+
+December sprint, testnet only. Testnet is reset periodically; after a reset the [seed script](scripts/testnet-seed) recreates everything and this table is updated.
+
+| What | Link |
+| --- | --- |
+| `spare-foundations` contract | [`CDYZUEPKHMXBGT2HPYIYKAHCL3EXZ2H7O3K6UHZKL6JLXDB4DQYQDZGT`](https://stellar.expert/explorer/testnet/contract/CDYZUEPKHMXBGT2HPYIYKAHCL3EXZ2H7O3K6UHZKL6JLXDB4DQYQDZGT) |
+| Admin account, 2 of 3 signers | [`GD7ETCBW7TUVPFQI4GPAHR2XFH5HFXPXVLHMA3DG26VBF2YA4OV5OEWQ`](https://stellar.expert/explorer/testnet/account/GD7ETCBW7TUVPFQI4GPAHR2XFH5HFXPXVLHMA3DG26VBF2YA4OV5OEWQ) |
+| Demo foundation (not a real charity) | [`GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B`](https://stellar.expert/explorer/testnet/account/GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B) · [uno.demo.donatespare.xyz](https://uno.demo.donatespare.xyz) |
+| `apply`, signed by the foundation | [`176f7af5…`](https://stellar.expert/explorer/testnet/tx/176f7af5d0fb5bb527cfcabcd122016b8d34f2bce9a53eda97825faf50260030) |
+| `approve`, signed by two of the three admin signers | [`0b88e042…`](https://stellar.expert/explorer/testnet/tx/0b88e04287348704d6e90a7fdbea2a37f2161c3541d734ad1e838bfdc236363e) |
+| Decision note, its SHA-256 is in the `approve` event | [`2026-12-22.md`](decisions/GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B/2026-12-22.md) |
+| `approve` by a non-admin is refused before submission | [`refused-approve.sh`](scripts/testnet-seed/refused-approve.sh) |
 
 ## Development
 

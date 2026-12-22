@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import {
-  Address, Asset, BASE_FEE, Contract, Horizon, Keypair, Networks, Operation, StrKey, Transaction,
+  Address, Asset, BASE_FEE, Contract, Horizon, Keypair, Networks, Operation, SorobanDataBuilder, StrKey, Transaction,
   TransactionBuilder, nativeToScVal, rpc, xdr,
 } from "@stellar/stellar-sdk";
 import { parse } from "smol-toml";
@@ -26,11 +26,13 @@ const SITE_DIR = "apps/demo-foundations/public/f";
 const POLICY_DEMO = "https://github.com/thesatieofcoding/Spare/blob/main/docs/approval-policy.md#demo-foundations-testnet-only";
 /** Added to the simulated resource fee: the envelope grows with each admin signature. */
 const RESOURCE_FEE_MARGIN = 100_000n;
+/** ~60 days: covers the sprint and its review. The contract never extends its own code. */
+const CODE_TTL_LEDGERS = 1_036_800;
 
 /** Keystore names. Create each once with `stellar keys generate <name>` and back up its secret. */
 const ADMIN_KEY = "spare-fdn-admin";
 const SIGNER_KEYS = ["spare-fdn-signer-1", "spare-fdn-signer-2"] as const;
-/** The third admin signer is the Ledger: only its public key is needed (env SPARE_LEDGER_SIGNER). */
+/** The third admin signer is a wallet account: only its public key is needed (env SPARE_WALLET_SIGNER). */
 const ADMIN_THRESHOLD = 2;
 
 type Decision = { kind: "approve" } | { kind: "reject" | "suspend"; reason: string; notes: string };
@@ -159,7 +161,7 @@ async function signAs(tx: Transaction, source: string, keys: Keypair[]) {
 }
 
 /**
- * 2-of-3 admin: three signers of weight 1 (two local keys and the Ledger), every threshold at 2,
+ * 2-of-3 admin: three signers of weight 1 (two local keys and a wallet account), every threshold at 2,
  * master key weight 0. Applied only while the master key still signs; never changes a configured account.
  */
 async function ensureMultisig(admin: Keypair, signers: string[]) {
@@ -205,11 +207,12 @@ async function ensureUsdcTrustline(f: Keypair) {
 }
 
 /** Simulate, add a resource-fee margin, sign as `source` with `keys`, submit and wait. */
-async function soroban_submit(source: string, op: xdr.Operation, keys: Keypair[]) {
-  const raw = new TransactionBuilder(await soroban.getAccount(source), { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
+async function soroban_submit(source: string, op: xdr.Operation, keys: Keypair[], footprint?: xdr.SorobanTransactionData) {
+  const builder = new TransactionBuilder(await soroban.getAccount(source), { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
     .addOperation(op)
-    .setTimeout(120)
-    .build();
+    .setTimeout(120);
+  if (footprint) builder.setSorobanData(footprint);
+  const raw = builder.build();
   const sim = await soroban.simulateTransaction(raw);
   if (rpc.Api.isSimulationError(sim)) throw new Error(`simulation failed: ${sim.error}`);
   sim.minResourceFee = (BigInt(sim.minResourceFee) + RESOURCE_FEE_MARGIN).toString();
@@ -231,6 +234,14 @@ async function deploy(admin: string, keys: Keypair[]): Promise<string> {
   const wasm = readFileSync(WASM);
   const up = await soroban_submit(admin, Operation.uploadContractWasm({ wasm }), keys);
   console.log(`upload ${link(up.hash)}`);
+  const code = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(sha256Hex(wasm), "hex") }));
+  const extended = await soroban_submit(
+    admin,
+    Operation.extendFootprintTtl({ extendTo: CODE_TTL_LEDGERS }),
+    keys,
+    new SorobanDataBuilder().setReadOnly([code]).build(),
+  );
+  console.log(`code TTL extended to ${CODE_TTL_LEDGERS} ledgers ${link(extended.hash)}`);
   const created = await soroban_submit(
     admin,
     Operation.createCustomContract({
@@ -335,9 +346,9 @@ ${notes}
 
 async function run() {
   await guard();
-  const ledger = process.env.SPARE_LEDGER_SIGNER ?? "";
-  if (!StrKey.isValidEd25519PublicKey(ledger)) {
-    throw new Error("Set SPARE_LEDGER_SIGNER to the Ledger's G... public key (the third admin signer)");
+  const wallet = process.env.SPARE_WALLET_SIGNER ?? "";
+  if (!StrKey.isValidEd25519PublicKey(wallet)) {
+    throw new Error("Set SPARE_WALLET_SIGNER to the wallet account's G... public key (the third admin signer)");
   }
   const admin = keypair(ADMIN_KEY);
   const signers = SIGNER_KEYS.map(keypair);
@@ -345,11 +356,11 @@ async function run() {
   const out: string[] = [];
 
   await ensureFunded(admin.publicKey());
-  await ensureMultisig(admin, [...signers.map((k) => k.publicKey()), ledger]);
+  await ensureMultisig(admin, [...signers.map((k) => k.publicKey()), wallet]);
   const contractId = await deploy(admin.publicKey(), adminKeys);
   const contract = new Contract(contractId);
   out.push(`contract  ${contractId}  https://stellar.expert/explorer/testnet/contract/${contractId}`);
-  out.push(`admin     ${admin.publicKey()} (2 of 3: ${signers.map((k) => k.publicKey()).join(", ")}, Ledger ${ledger})`);
+  out.push(`admin     ${admin.publicKey()} (2 of 3: ${signers.map((k) => k.publicKey()).join(", ")}, wallet ${wallet})`);
 
   for (const f of DEMO) {
     const fk = keypair(f.key);

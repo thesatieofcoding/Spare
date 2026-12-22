@@ -38,7 +38,9 @@ The admin is a Stellar account, and the contract only calls `admin.require_auth(
 - Instance storage holds `Admin` and `PendingAdmin`.
 - Persistent storage holds `Application(account)`.
 
-Every write extends both the entry and the instance (which also covers the contract code) to the network maximum, read at call time. The extension only happens once less than `max_ttl - 30 days` remains. `withdraw` deletes the entry.
+Every write extends both the entry and the instance to the network maximum, read at call time. The extension only happens once less than `max_ttl - 30 days` remains. `withdraw` deletes the entry.
+
+The contract never extends its own code: the rent for about 27 KB of code at the maximum TTL costs more than one transaction can pay (on testnet, about 480 XLM against a fee limit of 429 XLM). Anyone can extend the code separately with `stellar contract extend` (`ExtendFootprintTTL`), which needs no auth. The seed script does it after each deploy.
 
 ## Errors
 

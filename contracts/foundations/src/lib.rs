@@ -220,10 +220,12 @@ fn ttl_window(env: &Env) -> (u32, u32) {
     (extend_to.saturating_sub(REFRESH_WINDOW), extend_to)
 }
 
-/// The instance holds the admin; extending it also extends the contract code.
+/// The instance holds the admin. Only the instance is extended: `instance().extend_ttl` would also
+/// extend the contract code, whose rent at `max_ttl` can exceed the fee one transaction can carry.
+/// Anyone can extend the code separately with `ExtendFootprintTTL`, which needs no auth.
 fn extend_instance(env: &Env) {
     let (threshold, extend_to) = ttl_window(env);
-    env.storage().instance().extend_ttl(threshold, extend_to);
+    env.deployer().extend_ttl_for_contract_instance(env.current_contract_address(), threshold, extend_to);
 }
 
 fn admin(env: &Env) -> Address {
