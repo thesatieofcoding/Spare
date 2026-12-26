@@ -20,7 +20,8 @@ We wrote `spare-foundations`, the contract that holds foundation applications an
   - funds the accounts;
   - sets up the admin with three signers of weight 1, thresholds at 2 and its master key at 0;
   - deploys the contract and extends its code for about 60 days;
-  - runs `apply`, the automated checks, the decision note and a two-signature `approve`.
+  - runs `apply`, the automated checks, the decision note and a two-signature `approve`;
+  - with the `decisions` command, runs the remaining calls on a seeded contract.
 - **Demo foundation site** (`apps/demo-foundations`): the `stellar.toml`, evidence file and page of "Fundación Demo Uno" at `uno.demo.donatespare.xyz`. It is a testnet demo, not a real charity.
 
 ## Changed
@@ -34,6 +35,7 @@ We wrote `spare-foundations`, the contract that holds foundation applications an
 - Goal: the seed script recreates the setup from scratch → **done**: one run from empty accounts took 38 seconds and produced [a separate contract](https://stellar.expert/explorer/testnet/contract/CAMCVHAU5BURB6MHQP23T4NXVDEYN5MEUEV35CAFER4I36G7MWIUYFOJ), used only for this check.
 - Goal: approval policy published → **done**.
 - Goal: recording of a non-admin `approve` refused before submission → **done**: [recording](https://github.com/thesatieofcoding/Spare/releases/download/instawards-december-week-1/refused-approve.mp4), reproducible with `scripts/testnet-seed/refused-approve.sh`.
+- Also on testnet, ahead of closing Deliverable 1: [`suspend`](https://stellar.expert/explorer/testnet/tx/79e3e7748ac3ced89df82c71aafc6202a2bcd1876e3f13782eca89a2b2abd52d), [`reject`](https://stellar.expert/explorer/testnet/tx/3dfbc016f509ccb546a5917188eff0fff408a6cc3d767a043639b3679d5b416a), [`withdraw`](https://stellar.expert/explorer/testnet/tx/8c7c92df060df572f3ef8c14887127d01cb9582763896a885708ad1f81f4cb5b), and the admin rotation to one signer ([`propose_admin`](https://stellar.expert/explorer/testnet/tx/4ca601166c75d40dda18ede0621b3d715052e373e7497bbd43647cb4d88a4430), [`accept_admin`](https://stellar.expert/explorer/testnet/tx/960088afb1b2c8781a8546bca0012b1f336e9c07a2b145c072e40f400114a658)) and back ([`propose_admin`](https://stellar.expert/explorer/testnet/tx/01d54f11762be22ccd6c861c3a6e1a76a5528c3d9727192da4d1a0ec3f4595e1), [`accept_admin`](https://stellar.expert/explorer/testnet/tx/883aaf8588ffbc5a83d9870b29fd7cff35644c516ca37ae892e51fbb15ba2b55)).
 - Tests: 46 foundations contract, 43 registry contract, 39 scripts.
 
 ## Blockers and lessons
@@ -48,7 +50,8 @@ We wrote `spare-foundations`, the contract that holds foundation applications an
 
 ## Links
 
-- Video and post on X: added here when published.
+- Video (1 min, in Spanish with English subtitles): https://github.com/thesatieofcoding/Spare/releases/download/instawards-december-week-1/december-week-1.mp4
+- Post on X: added here when published.
 - Testnet contract on stellar.expert: https://stellar.expert/explorer/testnet/contract/CDYZUEPKHMXBGT2HPYIYKAHCL3EXZ2H7O3K6UHZKL6JLXDB4DQYQDZGT
 - CI run: https://github.com/thesatieofcoding/Spare/actions/runs/50950166180
 - Commits: https://github.com/thesatieofcoding/Spare/commits/main

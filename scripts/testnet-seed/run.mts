@@ -5,6 +5,9 @@
 //   run   On TESTNET: recreates the 2-of-3 admin account, deploys a new contract, funds the demo
 //         foundations, applies, and replays the demo decisions signed by two admin signers.
 //
+//   decisions <CONTRACT_ID>  On TESTNET: shows every other call on the seeded contract (suspend,
+//         reject, withdraw, admin rotation). Ends as it started: Uno approved, same admin.
+//
 // Secrets are read at runtime with `stellar keys secret <name>` and never written anywhere.
 // See README.md in this folder.
 import { execFileSync } from "node:child_process";
@@ -12,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import {
   Address, Asset, BASE_FEE, Contract, Horizon, Keypair, Networks, Operation, SorobanDataBuilder, StrKey, Transaction,
-  TransactionBuilder, nativeToScVal, rpc, xdr,
+  TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
 } from "@stellar/stellar-sdk";
 import { parse } from "smol-toml";
 import { fetchEvidence, sha256Hex } from "../spare-hash.mjs";
@@ -396,10 +399,79 @@ async function run() {
   console.log(`\nUpdate the README Testnet section with the contract id, and commit the decision notes.`);
 }
 
+// ---------- decisions ----------
+
+/** Read-only call: simulate and return the native value. */
+async function read(contract: Contract, source: string, fn: string, ...args: xdr.ScVal[]): Promise<unknown> {
+  const tx = new TransactionBuilder(await soroban.getAccount(source), { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
+    .addOperation(contract.call(fn, ...args))
+    .setTimeout(60)
+    .build();
+  const sim = await soroban.simulateTransaction(tx);
+  if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new Error(`${fn}: simulation failed`);
+  return scValToNative(sim.result.retval);
+}
+
+async function decisions(contractId: string) {
+  await guard();
+  if (!StrKey.isValidContract(contractId)) throw new Error("usage: run.mts decisions <CONTRACT_ID>");
+  const contract = new Contract(contractId);
+  const admin = keypair(ADMIN_KEY).publicKey();
+  const signers = SIGNER_KEYS.map(keypair);
+  const f = DEMO[0]!;
+  const fk = keypair(f.key);
+  const account = fk.publicKey();
+  const temp = signers[0]!; // holds the admin role for two transactions during the rotation
+  const step = (name: string, hash: string, extra = "") => console.log(`${name.padEnd(14)} ${link(hash)}${extra}`);
+
+  const giveBack = async () => {
+    step("propose_admin", (await soroban_submit(temp.publicKey(), contract.call("propose_admin", addr(admin)), [temp])).hash);
+    step("accept_admin", (await soroban_submit(admin, contract.call("accept_admin"), signers)).hash, "  back to the 2-of-3 admin");
+  };
+  const current = await read(contract, account, "admin");
+  if (current === temp.publicKey()) await giveBack(); // an earlier run stopped halfway
+  else if (current !== admin) throw new Error(`contract admin is ${String(current)}, not ${admin}`);
+
+  const evidence = await fetchEvidence(f.website);
+  const status = async () => ((await read(contract, account, "get", addr(account))) as { status?: unknown[] } | undefined)?.status?.[0];
+  const apply = async () => {
+    const op = contract.call("apply", addr(account), str(f.name), str(f.website), bytes32(evidence.hash));
+    step("apply", (await soroban_submit(account, op, [fk])).hash);
+  };
+  const decide = async (d: Decision) => {
+    const checks = await automatedChecks(f, account, evidence.hash);
+    if (d.kind === "approve" && !checks.every((c) => c.pass)) throw new Error(`${f.name}: not approving, a check failed`);
+    const note = writeNote(f, d, contractId, account, evidence.hash, checks);
+    const hash = bytes32(sha256Hex(readFileSync(note)));
+    const args = d.kind === "approve" ? [addr(account), hash] : [addr(account), sym(d.reason), hash];
+    step(d.kind, (await soroban_submit(admin, contract.call(d.kind, ...args), signers)).hash, `  ${note}`);
+  };
+
+  if ((await status()) !== "Approved") {
+    if ((await status()) !== "Pending") await apply();
+    await decide({ kind: "approve" });
+  }
+  await decide({ kind: "suspend", reason: "R06", notes: "The demo foundation asked to be suspended, to show the call." });
+  await apply();
+  await decide({ kind: "reject", reason: "R07", notes: "Rejected only to show the call; the checks above are the real results." });
+  step("withdraw", (await soroban_submit(account, contract.call("withdraw", addr(account)), [fk])).hash);
+  await apply();
+  await decide({ kind: "approve" });
+
+  await ensureFunded(temp.publicKey());
+  step("propose_admin", (await soroban_submit(admin, contract.call("propose_admin", addr(temp.publicKey())), signers)).hash);
+  step("accept_admin", (await soroban_submit(temp.publicKey(), contract.call("accept_admin"), [temp])).hash);
+  await giveBack();
+
+  if ((await status()) !== "Approved" || (await read(contract, account, "admin")) !== admin) throw new Error("unexpected final state");
+  console.log(`\nDone: ${f.name} is Approved and the admin is ${admin}. Commit the new decision notes.`);
+}
+
 const cmd = process.argv[2];
 if (cmd === "site") writeSite();
 else if (cmd === "run") await run();
+else if (cmd === "decisions") await decisions(process.argv[3] ?? "");
 else {
-  console.error("usage: tsx scripts/testnet-seed/run.mts site | run");
+  console.error("usage: tsx scripts/testnet-seed/run.mts site | run | decisions <CONTRACT_ID>");
   process.exit(2);
 }

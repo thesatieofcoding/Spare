@@ -41,6 +41,14 @@ The script prints the contract id, the admin and signers, and every transaction 
 - update the README Testnet section;
 - commit the decision notes it wrote.
 
+To show the remaining calls on a seeded contract (`suspend`, `reject`, `withdraw` and the two-step admin rotation):
+
+```
+packages/spare-sdk/node_modules/.bin/tsx --tsconfig scripts/testnet-seed/tsconfig.json scripts/testnet-seed/run.mts decisions <CONTRACT_ID>
+```
+
+It ends as it started: Fundación Demo Uno approved and the same 2-of-3 admin. During the rotation, signer 1 alone holds the admin role for two transactions; if a run stops there, the next one gives it back first. Commit the notes it writes.
+
 Typecheck: `packages/spare-sdk/node_modules/.bin/tsc -p scripts/testnet-seed/tsconfig.check.json`.
 
 ## Refused non-admin `approve` (evidence for the SOW)

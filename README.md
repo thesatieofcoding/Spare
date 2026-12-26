@@ -149,6 +149,12 @@ December sprint, testnet only. Testnet is reset periodically; after a reset the 
 | `apply`, signed by the foundation | [`176f7af5…`](https://stellar.expert/explorer/testnet/tx/176f7af5d0fb5bb527cfcabcd122016b8d34f2bce9a53eda97825faf50260030) |
 | `approve`, signed by two of the three admin signers | [`0b88e042…`](https://stellar.expert/explorer/testnet/tx/0b88e04287348704d6e90a7fdbea2a37f2161c3541d734ad1e838bfdc236363e) |
 | Decision note, its SHA-256 is in the `approve` event | [`2026-12-22.md`](decisions/GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B/2026-12-22.md) |
+| `suspend`, two admin signatures | [`79e3e774…`](https://stellar.expert/explorer/testnet/tx/79e3e7748ac3ced89df82c71aafc6202a2bcd1876e3f13782eca89a2b2abd52d) · [note](decisions/GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B/2026-12-22-2.md) |
+| `reject`, two admin signatures | [`3dfbc016…`](https://stellar.expert/explorer/testnet/tx/3dfbc016f509ccb546a5917188eff0fff408a6cc3d767a043639b3679d5b416a) · [note](decisions/GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B/2026-12-22-3.md) |
+| `withdraw`, signed by the foundation | [`8c7c92df…`](https://stellar.expert/explorer/testnet/tx/8c7c92df060df572f3ef8c14887127d01cb9582763896a885708ad1f81f4cb5b) |
+| Approved again after `withdraw` and `apply` | [`d6dd84bb…`](https://stellar.expert/explorer/testnet/tx/d6dd84bb5eed8486efc6cb7e5626fccd452ef03db7deac76df3786abfdebf004) · [note](decisions/GDWOUZSCIRXMTX3NRBIASYLT5WQTX27ZQTRJBGZCKJS4TWBA6IAJZS7B/2026-12-22-4.md) |
+| Two-step admin rotation to signer 1 | [`4ca60116…`](https://stellar.expert/explorer/testnet/tx/4ca601166c75d40dda18ede0621b3d715052e373e7497bbd43647cb4d88a4430) `propose_admin` · [`960088af…`](https://stellar.expert/explorer/testnet/tx/960088afb1b2c8781a8546bca0012b1f336e9c07a2b145c072e40f400114a658) `accept_admin` |
+| Rotation back to the 2-of-3 admin | [`01d54f11…`](https://stellar.expert/explorer/testnet/tx/01d54f11762be22ccd6c861c3a6e1a76a5528c3d9727192da4d1a0ec3f4595e1) `propose_admin` · [`883aaf85…`](https://stellar.expert/explorer/testnet/tx/883aaf8588ffbc5a83d9870b29fd7cff35644c516ca37ae892e51fbb15ba2b55) `accept_admin` |
 | `approve` by a non-admin is refused before submission | [`refused-approve.sh`](scripts/testnet-seed/refused-approve.sh) |
 
 ## Development
